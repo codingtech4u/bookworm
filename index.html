@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bookworm's Progress Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1720;
+      --card:#18202a;
+      --muted:#2b3740;
+      --accent:#18a0ff;
+      --accent-2:#22c1c3;
+      --text:#cfe7ff;
+      --sub:#9fb1c3;
+      --glass: rgba(255,255,255,0.02);
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Top bar */
+    header{
+      height:64px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 22px;
+      background:linear-gradient(180deg, rgba(8,18,28,0.9), rgba(8,18,28,0.75));
+      border-bottom:1px solid rgba(255,255,255,0.02);
+      position:sticky; top:0; z-index:10;
+    }
+    .brand{
+      font-weight:700;
+      color:var(--accent);
+      font-size:20px;
+      letter-spacing:0.4px;
+    }
+    .top-actions{
+      display:flex; gap:12px; align-items:center;
+    }
+    .btn{
+      background:var(--accent);
+      color:#052029;
+      padding:8px 12px;
+      border-radius:8px;
+      font-weight:600;
+      border:none; cursor:pointer;
+      box-shadow:0 4px 10px rgba(24,160,255,0.08);
+    }
+    .btn.ghost{
+      background:transparent; color:var(--sub); border:1px solid rgba(255,255,255,0.02);
+    }
+
+    /* Page layout */
+    .container{
+      max-width:1200px;
+      margin:26px auto;
+      padding:0 20px;
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      gap:20px;
+      align-items:start;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow: 0 6px 18px rgba(3,8,12,0.6);
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    h2.section-title{
+      margin:0 0 12px 0; font-size:18px; color:var(--text);
+    }
+
+    /* Reading list */
+    .reading-list{display:flex; flex-direction:column; gap:14px}
+
+    .book-card{
+      background:var(--card);
+      border-radius:10px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .book-header{display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+    .book-info{min-width:0}
+    .book-title{font-weight:700; margin:0 0 6px 0}
+    .book-author{margin:0; color:var(--sub); font-size:13px}
+    .tag{display:inline-block; margin-top:8px; background:rgba(255,255,255,0.03); color:var(--sub); padding:6px 9px; border-radius:999px; font-size:12px}
+
+    .progress-row{margin-top:14px}
+    .progress-meta{display:flex; justify-content:space-between; color:var(--sub); font-size:13px}
+    .progress-bar{
+      height:8px; background:var(--muted); border-radius:999px; margin-top:8px; overflow:hidden;
+    }
+    .progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:999px; transition:width .35s ease}
+
+    .update-row{display:flex; gap:10px; align-items:center; margin-top:12px}
+    .update-row input[type=number]{width:80px; padding:8px 10px; border-radius:8px; border:none; background:rgba(255,255,255,0.02); color:var(--text)}
+    .update-row button{padding:8px 12px; border-radius:8px; border:none; background:var(--accent); color:#052029; font-weight:600; cursor:pointer}
+
+    /* Right column */
+    .sidebar{display:flex; flex-direction:column; gap:14px}
+    .stats-grid{display:flex; gap:10px}
+    .stat{flex:1; background:var(--muted); padding:16px; border-radius:8px; text-align:center}
+    .stat .num{font-size:20px; font-weight:700; color:var(--accent)}
+    .badges{min-height:80px; display:flex; align-items:center; justify-content:center; color:var(--sub)}
+
+    /* responsive */
+    @media (max-width:980px){
+      .container{grid-template-columns:1fr;}
+      .top-actions .btn{padding:8px 10px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Bookworm's Progress</div>
+    <div class="top-actions">
+      <button class="btn">+ Add Book</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left column -->
+    <section class="card">
+      <h2 class="section-title">My Reading List</h2>
+      <div class="reading-list" id="readingList">
+        <article class="book-card" data-pages="256">
+          <div class="book-header">
+            <div class="book-info">
+              <div class="book-title">The Art of letting go</div>
+              <p class="book-author">Nick</p>
+              <div class="tag">Self-Help</div>
+            </div>
+            <div style="color:var(--sub);"> <button title="delete" style="background:transparent;border:none;color:var(--sub);cursor:pointer">🗑️</button></div>
+          </div>
+
+          <div class="progress-row">
+            <div class="progress-meta">
+              <div>Progress</div>
+              <div id="metaPages">3 / 256 pages</div>
+            </div>
+            <div class="progress-bar" aria-hidden="true">
+              <div class="progress-fill" id="progressFill" style="width:1.17%"></div>
+            </div>
+
+            <div class="update-row">
+              <label for="pagesRead" style="color:var(--sub);font-size:13px">Update pages read:</label>
+              <input id="pagesRead" type="number" min="0" step="1" value="3">
+              <button id="updateBtn">Update</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Right column -->
+    <aside class="sidebar">
+      <div class="card">
+        <h2 class="section-title">My Stats</h2>
+        <div class="stats-grid">
+          <div class="stat"><div style="font-size:12px;color:var(--sub)">Books Added</div><div class="num" id="booksAdded">1</div></div>
+          <div class="stat"><div style="font-size:12px;color:var(--sub)">Books Finished</div><div class="num" id="booksFinished">0</div></div>
+          <div class="stat"><div style="font-size:12px;color:var(--sub)">Pages Read</div><div class="num" id="pagesReadSummary">3</div></div>
+        </div>
+      </div>
+
+      <div class="card badges">
+        <h2 class="section-title" style="margin-bottom:8px">My Badges</h2>
+        <div style="width:100%;border-top:1px solid rgba(255,255,255,0.02);padding-top:12px;color:var(--sub);text-align:center">Keep reading to unlock badges!</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // Simple interactive behavior to update progress and stats
+    (function(){
+      const bookCard = document.querySelector('.book-card');
+      const pagesTotal = Number(bookCard.getAttribute('data-pages')) || 0;
+      const input = document.getElementById('pagesRead');
+      const updateBtn = document.getElementById('updateBtn');
+      const progressFill = document.getElementById('progressFill');
+      const metaPages = document.getElementById('metaPages');
+      const pagesReadSummary = document.getElementById('pagesReadSummary');
+
+      function setProgress(pages){
+        pages = Math.max(0, Math.min(pages, pagesTotal));
+        const percent = pagesTotal ? (pages / pagesTotal * 100) : 0;
+        progressFill.style.width = percent.toFixed(2) + '%';
+        metaPages.textContent = pages + ' / ' + pagesTotal + ' pages';
+        pagesReadSummary.textContent = pages;
+      }
+
+      updateBtn.addEventListener('click', ()=>{
+        const val = Number(input.value) || 0;
+        setProgress(val);
+      });
+
+      // initialize
+      setProgress(Number(input.value) || 0);
+
+    })();
+  </script>
+</body>
+</html>
